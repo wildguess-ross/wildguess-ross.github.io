@@ -1,0 +1,49 @@
+@font-face{font-family:"Basement";src:url("fonts/basement.otf") format("opentype");font-weight:900;font-display:swap}
+@font-face{font-family:"DM Sans";src:url("fonts/dmsans.ttf") format("truetype");font-weight:100 900;font-display:swap}
+:root{--lime:#BAE030;--arancio:#FF7E24;--avorio:#F3EFE4;--bosco:#182212;--tono:#2A381E}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bosco);color-scheme:dark}
+body{font-family:"DM Sans",system-ui,sans-serif;color:var(--avorio);min-height:100vh;min-height:100dvh;display:flex;justify-content:center;-webkit-tap-highlight-color:transparent}
+main{width:100%;max-width:420px;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;text-align:center;padding:max(20px,env(safe-area-inset-top)) 28px max(20px,env(safe-area-inset-bottom))}
+.logo{display:block;width:213px;height:auto}
+.logo.piccolo{width:140px}
+h1,h2.etichetta,.titolo,.tasto,.etichetta{font-family:"Basement",Impact,sans-serif;font-weight:900;text-transform:uppercase}
+.titolo{display:inline-block;margin-top:10px;background:var(--lime);color:var(--bosco);font-size:28px;line-height:1;padding:15px 22px 13px;clip-path:polygon(0 13%,99% 0,100% 87%,2% 100%)}
+.frase{font-size:17px;line-height:1.35;margin-top:16px;text-wrap:balance}
+.nota{font-size:13px;line-height:1.5;color:rgba(243,239,228,.7)}
+.tasto{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;min-height:60px;border:0;border-radius:12px;background:var(--lime);color:var(--bosco);font-size:19px;text-decoration:none;cursor:pointer;transition:transform .15s ease,filter .15s ease;touch-action:manipulation}
+.tasto:hover{filter:brightness(1.08)}
+.tasto:active{transform:scale(.97)}
+.tasto.scuro{background:var(--tono);color:var(--avorio)}
+.tasto.arancio{background:var(--arancio)}
+.tasto.link{justify-content:flex-start;padding:0 20px}
+.tasto.link svg{flex:none;width:34px;height:34px;fill:currentColor}
+.tasto.link .freccia{margin-left:auto;width:16px;height:24px}
+.tasto[aria-disabled="true"]{cursor:default;opacity:.55;pointer-events:none}
+.presto{margin-left:auto;font:600 12px "DM Sans",sans-serif;text-transform:none}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--avorio);outline-offset:3px}
+a.testo{color:var(--lime);font-size:14px;text-underline-offset:4px;display:inline-block;padding:8px;margin-top:6px}
+.pie{margin-top:auto;padding-top:18px}
+.rana{width:104px;height:104px;display:block;margin:0 auto 4px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){.tasto{transition:none}}
+/* Telefoni bassi (es. iPhone SE): tutto un po' più compatto. */
+@media (max-height:700px){
+  .logo{width:170px}
+  .logo.piccolo{width:108px}
+  main .logo{margin-top:0}
+  main .frase{margin-top:10px}
+  main nav{margin-top:20px}
+  .titolo{font-size:23px;margin-top:6px;padding:12px 18px 10px}
+  main .video{margin-top:16px}
+  main .stato{margin-top:16px}
+  main #apri{margin-top:16px}
+  main .aiuto{margin-top:12px}
+  main form{margin-top:16px}
+  .rana{width:78px;height:78px}
+}
+/* Su computer il contenuto resta una colonna da telefono, centrata. */
+@media (min-width:700px) and (min-height:800px){
+  body{align-items:center}
+  main{min-height:760px}
+}

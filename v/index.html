@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nuovo video | Wild Guess</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#182212">
+<link rel="icon" href="../img/rana.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../stile.css">
+<style>
+.video{position:relative;display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:16/9;margin-top:26px;border-radius:12px;overflow:hidden;background:var(--tono)}
+.video img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.video span{position:relative;display:flex;align-items:center;justify-content:center;width:60px;height:43px;border-radius:11px;background:var(--lime)}
+.video span svg{width:20px;height:22px;fill:var(--bosco)}
+.stato{margin-top:28px;font-size:18px;line-height:1.4;text-wrap:balance}
+#apri{margin-top:26px}
+.aiuto{margin-top:20px}
+</style>
+</head>
+<body>
+<main>
+  <a href="../index.html" aria-label="Wild Guess, pagina dei link"><img class="logo piccolo" src="../img/logo.png" width="700" height="510" alt="Wild Guess"></a>
+  <h1 class="titolo" id="titolo">Nuovo video</h1>
+  <a class="video" id="anteprima" href="#" aria-label="Apri il video su YouTube">
+    <img id="miniatura" alt="" width="480" height="270">
+    <span><svg viewBox="0 0 20 22" aria-hidden="true"><path d="M0 0l20 11L0 22z"/></svg></span>
+  </a>
+  <p class="stato" id="stato" aria-live="polite">Guarda il video su YouTube.</p>
+  <a class="tasto" id="apri" href="https://www.youtube.com/@WildGuess-Ross">Apri su YouTube</a>
+  <p class="nota aiuto" id="aiuto" hidden>Non si è aperto? Tocca il tasto.</p>
+  <a class="testo" id="browser" href="https://www.youtube.com/@WildGuess-Ross">Guardalo nel browser</a>
+  <footer class="pie"><p class="nota" translate="no">@wild_guess_ross</p></footer>
+</main>
+<script src="../config.js"></script>
+<script>
+(function () {
+  function el(i) { return document.getElementById(i); }
+  var id = new URLSearchParams(location.search).get("id");
+  var valido = !!id && /^[A-Za-z0-9_-]{11}$/.test(id);
+  var web = valido ? "https://www.youtube.com/watch?v=" + id : WG.youtube;
+  var app = WG.apriApp(web);
+  el("apri").href = app;
+  el("anteprima").href = app;
+  el("browser").href = web;
+  if (!valido) {
+    el("titolo").textContent = "Wild Guess";
+    el("stato").textContent = "Questo link non porta a un video. Trovi tutto sul canale.";
+    el("anteprima").hidden = true;
+    return;
+  }
+  el("miniatura").onerror = function () { this.hidden = true; };
+  el("miniatura").src = "https://i.ytimg.com/vi/" + id + "/hqdefault.jpg";
+  // Sul telefono prova ad aprire subito l'app; sul computer aspetta il tocco.
+  if (app !== web) {
+    el("stato").textContent = "Sto aprendo YouTube…";
+    el("aiuto").hidden = false;
+    setTimeout(function () { location.href = app; }, 600);
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Link Generator</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#182212">
+<link rel="icon" href="../img/app-192.png" type="image/png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="../img/app-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Link Generator">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="../stile.css">
+<style>
+form,.risultato{width:100%}
+form{margin-top:26px;display:grid;gap:12px;text-align:left}
+.etichetta{font-size:12px;color:var(--lime)}
+input{width:100%;min-height:52px;border:0;border-radius:10px;background:var(--avorio);color:var(--bosco);font:400 16px "DM Sans",sans-serif;padding:0 16px}
+input::placeholder{color:rgba(24,34,18,.6)}
+.errore{color:var(--arancio);font-size:14px;line-height:1.4}
+.errore:empty{display:none}
+.risultato{margin-top:20px;background:var(--tono);border-radius:14px;padding:18px 16px 8px;display:grid;gap:12px;text-align:left}
+output{display:block;background:var(--bosco);border-radius:8px;padding:14px;font-size:14px;line-height:1.4;word-break:break-all;user-select:all}
+.risultato a.testo{justify-self:center;color:var(--avorio);margin-top:0}
+.poi{margin-top:18px}
+.campo{display:flex;gap:8px}
+.campo input{flex:1;min-width:0}
+.incolla{min-height:52px;padding:0 16px;border:0;border-radius:10px;background:var(--tono);color:var(--avorio);font:700 15px "DM Sans",sans-serif;cursor:pointer;touch-action:manipulation}
+.installa{margin-top:auto;padding-top:22px;width:100%;display:grid;gap:10px}
+.installa .tasto{min-height:52px;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo piccolo" src="../img/logo.png" width="700" height="510" alt="Wild Guess">
+  <h1 class="titolo">Crea link</h1>
+  <p class="frase">Incolla il link del video di YouTube.</p>
+  <form id="modulo" novalidate>
+    <label class="etichetta" for="ingresso">Il link di YouTube</label>
+    <div class="campo">
+      <input id="ingresso" name="video" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://youtu.be/…">
+      <button class="incolla" id="incolla" type="button" hidden>Incolla</button>
+    </div>
+    <p class="errore" id="errore" role="alert"></p>
+    <button class="tasto" type="submit">Crea il link</button>
+  </form>
+  <section class="risultato" id="risultato" hidden>
+    <h2 class="etichetta">Il tuo link pronto</h2>
+    <output id="uscita" for="ingresso"></output>
+    <button class="tasto arancio" id="copia" type="button" aria-live="polite">Copia</button>
+    <a class="testo" id="prova" href="#">Prova il link</a>
+  </section>
+  <p class="nota poi">Poi incollalo nell’adesivo link della storia.</p>
+  <div class="installa" id="installa" hidden>
+    <button class="tasto scuro" id="tastoInstalla" type="button" hidden>Installa l’app</button>
+    <p class="nota" id="guidaApple" hidden>Per avere l’app sul telefono: apri questa pagina in Safari, tocca <b>Condividi</b>, poi <b>Aggiungi alla schermata Home</b>.</p>
+  </div>
+</main>
+<script>
+(function () {
+  var modulo = document.getElementById("modulo"), ingresso = document.getElementById("ingresso"),
+      errore = document.getElementById("errore"), risultato = document.getElementById("risultato"),
+      uscita = document.getElementById("uscita"), copia = document.getElementById("copia"),
+      prova = document.getElementById("prova");
+
+  function codiceVideo(testo) {
+    testo = testo.trim();
+    if (!testo) return null;
+    if (!/^https?:\/\//i.test(testo)) testo = "https://" + testo;
+    var u;
+    try { u = new URL(testo); } catch (e) { return null; }
+    var sito = u.hostname.replace(/^(www|m|music)\./, ""), id = null;
+    if (sito === "youtu.be") id = u.pathname.split("/")[1];
+    else if (sito === "youtube.com") {
+      var m = u.pathname.match(/^\/(shorts|live|embed)\/([^\/]+)/);
+      id = m ? m[2] : u.searchParams.get("v");
+    }
+    return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+  }
+
+  modulo.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var id = codiceVideo(ingresso.value);
+    if (!id) {
+      errore.textContent = "Questo non sembra il link di un video. Su YouTube tocca Condividi, poi Copia link, e incollalo qui.";
+      risultato.hidden = true;
+      ingresso.focus();
+      return;
+    }
+    errore.textContent = "";
+    var pagina = new URL("../v/", location.href).href + "?id=" + id;
+    uscita.textContent = pagina;
+    prova.href = pagina;
+    copia.textContent = "Copia";
+    risultato.hidden = false;
+    risultato.scrollIntoView({ block: "nearest" });
+  });
+
+  ingresso.addEventListener("input", function () { errore.textContent = ""; risultato.hidden = true; });
+
+  function copiaVecchia(t) {
+    var a = document.createElement("textarea"); a.value = t; document.body.appendChild(a); a.select();
+    var ok = false; try { ok = document.execCommand("copy"); } catch (e) {}
+    a.remove(); return ok;
+  }
+  copia.addEventListener("click", function () {
+    var t = uscita.textContent;
+    function esito(ok) { copia.textContent = ok ? "Copiato ✓" : "Tieni premuto sul link"; }
+    if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { esito(true); }, function () { esito(copiaVecchia(t)); });
+    else esito(copiaVecchia(t));
+  });
+
+  // Tasto Incolla: legge il link copiato e crea subito quello pronto.
+  var incolla = document.getElementById("incolla");
+  if (navigator.clipboard && navigator.clipboard.readText) {
+    incolla.hidden = false;
+    incolla.addEventListener("click", function () {
+      navigator.clipboard.readText().then(function (t) {
+        ingresso.value = estrai(t);
+        modulo.requestSubmit();
+      }, function () { ingresso.focus(); });
+    });
+  }
+
+  // Android: "Condividi" da YouTube verso l'app porta il link qui.
+  function estrai(t) { var m = (t || "").match(/https?:\/\/\S+/); return m ? m[0] : (t || "").trim(); }
+  var p = new URLSearchParams(location.search);
+  var ricevuto = [p.get("url"), p.get("text"), p.get("title")].filter(function (v) { return v && /youtu/i.test(v); })[0];
+  if (ricevuto) { ingresso.value = estrai(ricevuto); modulo.requestSubmit(); }
+
+  // Installazione sulla schermata Home.
+  var riquadro = document.getElementById("installa"), tasto = document.getElementById("tastoInstalla"), invito = null;
+  var giaApp = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+  if (!giaApp && /iphone|ipad|ipod/i.test(navigator.userAgent)) {
+    riquadro.hidden = false; document.getElementById("guidaApple").hidden = false;
+  }
+  window.addEventListener("beforeinstallprompt", function (e) {
+    e.preventDefault(); invito = e; riquadro.hidden = false; tasto.hidden = false;
+  });
+  tasto.addEventListener("click", function () { if (invito) { invito.prompt(); invito = null; riquadro.hidden = true; } });
+  window.addEventListener("appinstalled", function () { riquadro.hidden = true; });
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
+})();
+</script>
+</body>
+</html>
